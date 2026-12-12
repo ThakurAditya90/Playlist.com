@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8206937371852634"
@@ -162,54 +162,13 @@ button{color:inherit}
 .uploadBtn{background:rgba(217,164,65,.12);border:1px solid rgba(217,164,65,.4);color:var(--amber);font-size:.68rem;padding:5px 9px;border-radius:2px;cursor:pointer}
 #drawer footer{padding:14px 18px;font-size:.72rem;color:rgba(233,230,223,.4);border-top:1px solid #1c1d1e;line-height:1.4}
 #player{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;width:min(700px,94vw);background:linear-gradient(160deg,#3f4245,#212325 55%,#131415);border:1px solid #4a4d50;border-radius:8px;display:flex;align-items:center;gap:14px;padding:10px 18px 10px 10px;box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
-#art{width:56px;height:56px;border-radius:6px;flex:none;background:radial-gradient(circle at 35% 35%,#2a2c2d,#0a0b0c 70%);border:2px solid #55585a;display:flex;align-items:center;justify-content:center;position:relative;animation:spin 6s linear infinite paused}
-#art{width:56px;height:56px;border-radius:6px;flex:none;background:url('player-art.jpg.webp') center/cover no-repeat;border:2px solid #55585a;display:flex;align-items:center;justify-content:center;position:relative;animation:spin 6s linear infinite;animation-play-state:paused} 
+#art{width:56px;height:56px;border-radius:6px;flex:none;background:url('player-art.jpg.webp') center/cover no-repeat;border:2px solid #55585a;display:flex;align-items:center;justify-content:center;position:relative;animation:spin 6s linear infinite;animation-play-state:paused}
 #meta{flex:1;min-width:0}.title,.artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.title{font-weight:700;font-size:1rem}.artist{font-size:.8rem;opacity:.6}
 #progressRow{display:flex;align-items:center;gap:8px;margin-top:5px}#progress{appearance:none;-webkit-appearance:none;height:4px;border-radius:2px;background:rgba(233,230,223,.15);flex:1;cursor:pointer}#progress::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--amber)}#time{font-size:.7rem;opacity:.55;white-space:nowrap}
 #controls{display:flex;align-items:center;gap:4px;flex:none}#controls button{background:none;border:none;cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:bold;color:var(--amber)}#controls svg{width:18px;height:18px;fill:var(--cream)}
 #playBtn{width:42px!important;height:42px!important;border-radius:50%;background:linear-gradient(180deg,var(--amber),#a67a2e);box-shadow:0 3px 8px rgba(0,0,0,.4)}#playBtn svg{width:20px;height:20px;fill:#141516}
 #toast{position:fixed;left:50%;bottom:105px;transform:translate(-50%,15px);z-index:80;background:#141516;border:1px solid #45484a;color:var(--cream);padding:9px 14px;border-radius:4px;opacity:0;pointer-events:none;transition:.25s;font-size:.85rem}
 #toast.show{opacity:1;transform:translate(-50%,0)}
- /* Live Chat Styles */
-#chatBox {
-  height: 180px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
-  margin-bottom: 12px;
-}
-.chat-msg {
-  font-size: 13px;
-  color: var(--cream);
-  line-height: 1.4;
-}
-.chat-msg strong {
-  color: var(--amber);
-}
-.chat-input-wrapper {
-  display: flex;
-  gap: 8px;
-}
-.chat-input-wrapper input {
-  flex: 1;
-  padding: 8px 12px;
-  border-radius: 6px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.05);
-  color: #fff;
-}
-.chat-input-wrapper button {
-  padding: 8px 16px;
-  background: var(--amber);
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: bold;
-}
 @media(max-width:560px){#headline{margin-top:7vh}#soundBadge{top:43%}#player{bottom:10px;padding:8px 10px 8px 8px;gap:8px}#art{width:46px;height:46px}#meta .title{font-size:.88rem}#controls{gap:1px}#controls button:not(#playBtn){display:flex}#playBtn{width:38px!important;height:38px!important}#liveClock{top:12px;left:12px;padding:5px 10px;font-size:1rem}#plBtn{top:12px;right:12px;width:38px;height:38px}}
 </style>
 </head>
@@ -261,7 +220,7 @@ button{color:inherit}
   <div id="categoryTabs">
     <button class="tabBtn active" data-cat="All">All Songs</button>
     <button class="tabBtn" data-cat="Gazal">Ghazal</button>
-    <button class="tabBtn" data-cat="Haryanavi">Haryanvi</button>
+    <button class="tabBtn" data-cat="Haryanavi">Haryanavi</button>
     <button class="tabBtn" data-cat="Bollywood">Bollywood</button>
     <button class="tabBtn" data-cat="Hip-hop">Hip-Hop</button>
     <button class="tabBtn" data-cat="English">English</button>
@@ -303,9 +262,26 @@ function $(id){return document.getElementById(id)}
 let current = -1;
 let currentCategory = "All";
 const audio = $("playerAudio");
+const FADE_SEC = 12;
+let fading = false;
+let fadeTimer = null;
+let outgoingAudio = null;
+let queue = [];
+
 audio.addEventListener('play', () => $("soundBadge").classList.add('playing'));
 audio.addEventListener('pause', () => $("soundBadge").classList.remove('playing'));
 audio.addEventListener('ended', () => $("soundBadge").classList.remove('playing'));
+
+audio.addEventListener('error', () => {
+  if (fading) {
+    stopActiveFade(true);
+  }
+  if (tracks.length > 0 && current !== -1) {
+    showToast("Skipping unavailable track");
+    loadTrack(getNextIndex());
+  }
+});
+
 // --- Live Time Display ---
 function updateClock(){
   const now = new Date();
@@ -338,47 +314,47 @@ const shayaris = [
   "खामोश चेहरे पर हज़ारों पहरे होते है हस्ती आँखों में भी ज़ख़्म गहरे होते है",
   "और तो क्या था बेचने के लि अपनी आँखों के ख़्वाब बेचे हैं",
   "हमें नसीब के चक्कर में डालकर उसने किसी के वक्त सुधारे हैं अपने हाथों से।",
-    "मुझे भेजा गया था दुनिया देखने के लिए, मैं एक चेहरे का गुलाम बन गया।",
-    "वह इस कदर रूठ गया हमसे, जैसे किसी और ने मना लिया हो।",
-    "हमें अहमियत तक नहीं दी गई और हम जान तक दे रहे थे।",
-    "अगर कोई न मिले तो किस्मत से गिला नहीं करते, अक्सर लोग मिलकर भी मिला नहीं करते।",
-    "खामोश चेहरे पर हज़ारों पहरे होते हैं, हस्ती आँखों में भी ज़ख्म गहरे होते हैं।",
-    "वो जाते-जाते कह गए कि हम सिर्फ ख़्वाबों में आएंगे, हमने कहा वादा तो कर लो, हम जिंदगी भर के लिए सो जाएंगे।",
-    "मुस्कुराने की आदत भी कितनी अजीब है, दिल उदास हो फिर भी चेहरे पर सजती है।",
-    "किस्मत ने जैसा चाहा वैसा ढल गए हम, बहुत संभल कर चले फिर भी फिसल गए हम।",
-    "दर्द बयां करने की अब आदत नहीं रही, चुप रहकर सह जाना ही अब हुनर लगता है।",
-    "कुछ घाव ऐसे होते हैं जो दिखाई नहीं देते, मगर दर्द बेहिसाब दे जाते हैं।",
-    "खामोशियां ही बेहतर हैं, शब्दों से अक्सर लोग रूठ जाया करते हैं।",
-    "अब कोई उम्मीद नहीं किसी से, जो चल रहा है उसे चलने दो।",
-    "दिल भर गया हो तो साफ़ मना कर दो, यूँ झूठी तसल्लीयों में रखा न करो।",
-    "रास नहीं आई हमें किसी की मोहब्बत, सबने अपना बनाकर आखिर छोड़ ही दिया।",
-    "हम भी कभी मुस्कुराते थे बेपरवाह होकर, अब तो वजह ढूंढनी पड़ती है।",
-    "अजीब खेल है इस जिंदगी का, जिसे जितना चाहा वही दूर चला गया।",
-    "और तो क्या था बेचने के लिए, अपनी आँखों के ख़واب बेचे हैं।",
-    "यूँ जो तकता है आसमान को तू, कोई रहता है आसमान में क्या?",
-    "जो गुज़ारी न जा सके हम से, हम ने वो ज़िंदगी गुज़ारी है।",
-    "बहुत नजदीक से दुनिया को देखा है मैंने, यहाँ सब अपने हैं पर कोई अपना नहीं।",
-    "शायद मेरे बिखरने में कुछ हाथ तुम्हारा भी था, तुम सिर्फ तमाशा देख रहे थे या साज़िश भी थी?",
-    "अब किसे फुर्सत है कि वो हाल हमारा पूछे, हम खुद से ही पूछ लेते हैं कि कैसे हो?",
-    "तुझसे बिछड़ के अब ये हाल है मेरा, कि साँस तो चलती है मगर जान नहीं होती।",
-    "हमको तो बस बर्बाद होना था, बहाने ढूँढती रही दुनिया तमाम।",
-    "कौन इस दिल की बात सुने, यहाँ हर कोई खुद से परेशान है।",
-    "कितना अजीब अपनी जिंदगी का सफर निकला, सारे जहाँ का दर्द हमारे ही हिस्से में आया।",
-    "दर्द की अपनी एक अलग ही दुनिया है, जहाँ सब खामोश रहते हैं मगर शोर बहुत होता है।",
-    "सुना है लोग उसे आँख भर के देखते हैं, तो उसके शहर में कुछ दिन ठहर के देखते हैं।",
-    "रंजिश ही सही, दिल ही दुखाने के लिए आ, आ फिर से मुझे छोड़ के जाने के लिए आ।",
-    "ये सोच कर कि वो बेवफा हमको याद क्यों करेगा, हमने खुद ही उसकी याद में रोना छोड़ दिया।",
-    "कितनी जल्दी बदल जाते हैं ये लोग, कल तक जो जान थे, आज अनजान हो गए।",
-    "जिंदगी में कुछ लोग ऐसे भी मिलते हैं, जो दिल में उतर तो जाते हैं पर किस्मत में नहीं होते।",
-    "रब्त रखना ही है तो किसी गहरे गम से रखो, आजकल लोग छोटी-छोटी बातों पर छोड़ जाते हैं।",
-    "उम्र भर की तालीम का बस इतना ही सार है, कि किसी पर मरना बेकार है।",
-    "शिकायतें तो बहुत हैं तुझसे ए जिंदगी, पर चुप इसलिए हूँ कि तूने दिया ही क्या है।",
-    "वो शख्स जो कभी हमारी दुनिया हुआ करता था, आज किसी गैर की महफिल की शान है।",
-    "बदलते हुए लोगों की और बदलते हुए मौसम की, एक ही कहानी है... दोनों बहुत रुलाते हैं।",
-    "तेरी यादों का समंदर दिल में उतर आया है, आज फिर आँखों में पानी सा भर आया है।",
+  "मुझे भेजा गया था दुनिया देखने के लिए, मैं एक चेहरे का गुलाम बन गया।",
+  "वह इस कदर रूठ गया हमसे, जैसे किसी और ने मना लिया हो।",
+  "हमें अहमियत तक नहीं दी गई और हम जान तक दे रहे थे।",
+  "अगर कोई न मिले तो किस्मत से गिला नहीं करते, अक्सर लोग मिलकर भी मिला नहीं करते।",
+  "खामोश चेहरे पर हज़ारों पहरे होते हैं, हस्ती आँखों में भी ज़ख्म गहरे होते हैं।",
+  "वो जाते-जाते कह गए कि हम सिर्फ ख़्वाबों में आएंगे, हमने कहा वादा तो कर लो, हम जिंदगी भर के लिए सो जाएंगे।",
+  "मुस्कुराने की आदत भी कितनी अजीब है, दिल उदास हो फिर भी चेहरे पर सजती है।",
+  "किस्मत ने जैसा चाहा वैसा ढल गए हम, बहुत संभल कर चले फिर भी फिसल गए हम।",
+  "दर्द बयां करने की अब आदत नहीं रही, चुप रहकर सह जाना ही अब हुनर लगता है।",
+  "कुछ घाव ऐसे होते हैं जो दिखाई नहीं देते, मगर दर्द बेहिसाब दे जाते हैं।",
+  "खामोशियां ही बेहतर हैं, शब्दों से अक्सर लोग रूठ जाया करते हैं।",
+  "अब कोई उम्मीद नहीं किसी से, जो चल रहा है उसे चलने दो।",
+  "दिल भर गया हो तो साफ़ मना कर दो, यूँ झूठी तसल्लीयों में रखा न करो।",
+  "रास नहीं आई हमें किसी की मोहब्बत, सबने अपना बनाकर आखिर छोड़ ही दिया।",
+  "हम भी कभी मुस्कुराते थे बेपरवाह होकर, अब तो वजह ढूंढनी पड़ती है।",
+  "अजीब खेल है इस जिंदगी का, जिसे जितना चाहा वही दूर चला गया।",
+  "और तो क्या था बेचने के लिए, अपनी आँखों के ख़واب बेचे हैं।",
+  "यूँ जो तकता है आसमान को तू, कोई रहता है आसमान में क्या?",
+  "जो गुज़ारी न जा सके हम से, हम ने वो ज़िंदगी गुज़ारी है।",
+  "बहुत नजदीक से दुनिया को देखा है मैंने, यहाँ सब अपने हैं पर कोई अपना नहीं।",
+  "शायद मेरे बिखरने में कुछ हाथ तुम्हारा भी था, तुम सिर्फ तमाशा देख रहे थे या साज़िश भी थी?",
+  "अब किसे फुर्सत है कि वो हाल हमारा पूछे, हम खुद से ही पूछ लेते हैं कि कैसे हो?",
+  "तुझसे बिछड़ के अब ये हाल है मेरा, कि साँस तो चलती है मगर जान नहीं होती।",
+  "हमको तो बस बर्बाद होना था, बहाने ढूँढती रही दुनिया तमाम।",
+  "कौन इस दिल की बात सुने, यहाँ हर कोई खुद से परेशान है।",
+  "कितना अजीब अपनी जिंदगी का सफर निकला, सारे जहाँ का दर्द हमारे ही हिस्से में आया।",
+  "दर्द की अपनी एक अलग ही दुनिया है, जहाँ सब खामोश रहते हैं मगर शोर बहुत होता है।",
+  "सुना है लोग उसे आँख भर के देखते हैं, तो उसके शहर में कुछ दिन ठहर के देखते हैं।",
+  "रंजिश ही सही, दिल ही दुखाने के लिए आ, आ फिर से मुझे छोड़ के जाने के लिए आ।",
+  "ये सोच कर कि वो बेवफा हमको याद क्यों करेगा, हमने खुद ही उसकी याद में रोना छोड़ दिया।",
+  "कितनी जल्दी बदल जाते हैं ये लोग, कल तक जो जान थे, आज अनजान हो गए।",
+  "जिंदगी में कुछ लोग ऐसे भी मिलते हैं, जो दिल में उतर तो जाते हैं पर किस्मत में नहीं होते।",
+  "रब्त रखना ही है तो किसी गहरे गम से रखो, आजकल लोग छोटी-छोटी बातों पर छोड़ जाते हैं।",
+  "उम्र भर की तालीम का बस इतना ही सार है, कि किसी पर मरना बेकार है।",
+  "शिकायतें तो बहुत हैं तुझसे ए जिंदगी, पर चुप इसलिए हूँ कि तूने दिया ही क्या है।",
+  "वो शख्स जो कभी हमारी दुनिया हुआ करता था, आज किसी गैर की महफिल की शान है।",
+  "बदलते हुए लोगों की और बदलते हुए मौसम की, एक ही कहानी है... दोनों बहुत रुलाते हैं।",
+  "तेरी यादों का समंदर दिल में उतर आया है, आज फिर आँखों में पानी सा भर आया है।",
   "यूँ जो तकता है आसमान को तू कोई रहता है आसमान में क्या",
   "जो गुज़ारी न जा सकी हम से हम ने वो ज़िंदगी गुज़ारी है",
- "दिल टूट गया तो क्या हुआ, आँखों में अभी भी तेरी यादें बसती हैं।",
+  "दिल टूट गया तो क्या हुआ, आँखों में अभी भी तेरी यादें बसती हैं।",
   "तुम चले गए, पर दर्द अब भी मेरी साँसों में रहता है।",
   "दिल के टुकड़े बिखरे पड़े हैं, कोई जोड़ने वाला नहीं।",
   "प्यार का मज़ार बन गया दिल, जहाँ सिर्फ़ दर्द की इबादत होती है।",
@@ -449,7 +425,6 @@ function formatTime(s){if(!isFinite(s))return"0:00";s=Math.max(0,Math.floor(s));
 
 // --- Songs Master Data (Categorized) ---
 const tracks = [
-  // Gazal
   { title: "Brabus", artist: "Unknown", url: "Brabus(256k).mp3", category: "Punjabi" },
   { title: "Lover", artist: "Diljit", url: "Lover_Diljit.mp3", category: "Punjabi" },
   { title: "12 Saal", artist: "Unknown", url: "12_Saal.mp3", category: "Punjabi" },
@@ -542,8 +517,6 @@ const tracks = [
   { title: "Chupke Chupke Raat Din", artist: "Local Audio", url: "chupke_chupke_raat_din.mp3", category: "Gazal" },
   { title: "Hoshwalo Ko Khabar", artist: "Local Audio", url: "hoshwalo_ko_khabar.mp3", category: "Gazal" },
   { title: "Arz Kiya Hai", artist: "Audio", url: "Arz_kiya_hai.mp3", category: "Gazal" },
-
-  // Haryanavi
   { title: "The Beast", artist: "Cheema Y", url: "The_Beast_CheemaY.mp3", category: "Punjabi" },
   { title: "CEO", artist: "Cheema Y", url: "CEO_CheemaY.mp3", category: "Punjabi" },
   { title: "Arhe So Chadhe", artist: "Cheema Y", url: "Arhe_So_Chadhe_CheemaY.mp3", category: "Punjabi" },
@@ -603,10 +576,10 @@ const tracks = [
   { title: "Arhe So Jhade", artist: "Unknown", url: "Arhe_So_jhde.mp3", category: "Haryanavi" },
   { title: "For A Reason", artist: "Unknown", url: "For_A_Reason.mp3", category: "Punjabi" },
   { title: "Gentleman", artist: "Masoom Sharma", url: "Gentleman_Masoom_Sharma.mp3", category: "Haryanavi" },
-  { "title": "Loot Liya", "artist": "Audio", "url": "Loot_Liya.mp3", "category": "Haryanavi" },
-  { "title": "Baapu Zimidar", "artist": "Audio", "url": "Baapu_Zimidar.mp3", "category": "Haryanavi" },
-  { "title": "Baapu Sidhu", "artist": "Audio", "url": "Baapu_sidhu.mp3", "category": "Haryanavi" },
-  { "title": "Father Saab", "artist": "Audio", "url": "Father_Saab.mp3", "category": "Haryanavi" },
+  { title: "Loot Liya", artist: "Audio", url: "Loot_Liya.mp3", category: "Haryanavi" },
+  { title: "Baapu Zimidar", artist: "Audio", url: "Baapu_Zimidar.mp3", category: "Haryanavi" },
+  { title: "Baapu Sidhu", artist: "Audio", url: "Baapu_sidhu.mp3", category: "Haryanavi" },
+  { title: "Father Saab", artist: "Audio", url: "Father_Saab.mp3", category: "Haryanavi" },
   { title: "UP Bihar Lootne", artist: "Bhojpuri", url: "UP_Bihar_lootne.mp3", category: "Haryanavi" },
   { title: "Babuan", artist: "Pawan Singh", url: "pawan_singh_babuan.mp3", category: "BHOJPURI" },
   { title: "Saj Ke Sawar Ke", artist: "Khesari Lal Yadav", url: "saj_ke_sawar_ke.mp3", category: "BHOJPURI" },
@@ -696,7 +669,6 @@ const tracks = [
   { title: "Rajput Sarkar 3", artist: "Unknown", url: "Rajput_Sarkar_3.mp3", category: "Thakur" },
   { title: "Fearless Rajput", artist: "Unknown", url: "Fearless_Rajput.mp3", category: "Thakur" },
   { title: "Thakurwaad", artist: "Unknown", url: "Thakurwaad.mp3", category: "Thakur" },
-  // Bollywood
   { title: "Kitna Chahne Lage Hum", artist: "Arijit Singh", url: "Kitna_Chahne_lage_Hum_Arijit.mp3",category:"Bollywood"},
   { title: "Pardesi Pardesi", artist: "Udit Narayan, Alka Yagnik", url: "Pardesi_Pardesi_old.mp3", category: "Bollywood" },
   { title: "Ishq Nachaawe", artist: "Diljit Dosanjh", url: "Ishq_Nachaawe.mp3", category: "Bollywood" },
@@ -778,7 +750,7 @@ const tracks = [
   { title: "Dhadhang Dhang", artist: "Sajid-Wajid", url: "Dhadhang_dhang.mp3", category: "Bollywood" },
   { title: "Mugambo", artist: "Cheema Y", url: "Mugambo_cheemaY.mp3", category: "Bollywood" },
   { title: "Chaap Tilak", artist: "Rahat Fateh Ali Khan", url: "Chaap_tilak.mp3", category: "Bollywood" },
-  { title: "Dil mera tod",arist:"local",url:"Dil_mera_tod.mp3",catwgory:"Bollywood"}, 
+  { title: "Dil mera tod", artist:"local", url:"Dil_mera_tod.mp3", category:"Bollywood"}, 
   { title: "Hamari Adhuri Kahani", artist: "Arijit Singh", url: "Hamari_Adhuri_Kahani.mp3", category: "Bollywood" },
   { title: "Shayad", artist: "Arijit Singh", url: "Shayad_Arijit.mp3", category: "Bollywood" },
   { title: "Har Kisi Ko", artist: "Arijit Singh", url: "Har_Kisi_Ko_arijit.mp3", category: "Bollywood" },
@@ -900,7 +872,6 @@ const tracks = [
   { title: "Barsat Ke Mausam", artist: "Local Audio", url: "barsat_ke_mausam.mp3", category: "Bollywood" },
   { title: "Mere Mehboob Qayamat Hogi", artist: "Kishore Kumar", url: "mere_mehbood_old.mp3", category: "Gazal" },
   { title: "Ek Tarfa", artist: "Darshan Raval", url: "ek_tarfa.mp3", category: "Bollywood" },
-  // Hip-hop
   { title: "Gehra Hua", artist: "Arijit", url: "gehra_hua.mp3", category: "Bollywood" },
   { title: "Goin Off", artist: "Karan Aujla", url: "goin_off.mp3", category: "Punjabi" },
   { title: "Khayaal", artist: "Talwiinder", url: "Khayaal_Talwinder.mp3", category: "Hip-hop" },
@@ -924,7 +895,7 @@ const tracks = [
   { title: "Barsaat", artist: "Seedhe Maut", url: "Barsaat_Seedhe_maut.mp3", category: "Hip-hop" },
   { title: "Khamma Ghani", artist: "U.D.", url: "KHAMMA_GHANI_U_D.mp3", category: "Hip-hop" },
   { title: "El Matador", artist: "Seedhe Maut", url: "El_Matador_Seedhe_maut.mp3", category: "Hip-hop" },
- { title: "Banna Jad Chale", artist: "Unknown", url: "Banna_Jad_Chale.mp3", category: "Rajasthani" },
+  { title: "Banna Jad Chale", artist: "Unknown", url: "Banna_Jad_Chale.mp3", category: "Rajasthani" },
   { title: "Sundar Gori", artist: "Unknown", url: "Sundar_Gori.mp3", category: "Rajasthani" },
   { title: "Baisa Ladka Ghana", artist: "Unknown", url: "Baisa_Ladka_Ghana.mp3", category: "Rajasthani" },
   { title: "Hariyala Banna", artist: "Unknown", url: "HARIYALA_BANNA.mp3", category: "Rajasthani" },
@@ -1056,8 +1027,6 @@ const tracks = [
   { title: "Triple OG", artist: "Audio", url: "triple_og.mp3", category: "Hip-hop" },
   { title: "Khatta Flow", artist: "KRSNA / Seedhe Maut", url: "khatta_flow.mp3", category: "Hip-hop" },
   { title: "Prarthana", artist: "KR$NA", url: "Prarthana.mp3", category: "Hip-hop" },
-
-  // English
   { title: "Outlaw", artist: "Sidhu Moose Wala", url: "Outlaw_Sidhu.mp3", category: "Punjabi" },
   { title: "Homicide", artist: "Sidhu Moose Wala", url: "Homicide_Sidhu.mp3", category: "Punjabi" },
   { title: "Love Sick", artist: "Sidhu Moose Wala", url: "Love_Sick_sidhu.mp3", category: "Punjabi" },
@@ -1094,8 +1063,6 @@ const tracks = [
   { title: "Bye Bye Bye", artist: "NSYNC", url: "NSYNC_Bye_Bye_Bye_Lyrics.mp3", category: "English" },
   { title: "Perfect", artist: "Ed Sheeran", url: "Ed_Sheeran_Perfect.mp3", category: "English" },
   { title: "Believer", artist: "Imagine Dragons", url: "Imagine_Dragons_Believer.mp3", category: "English" },
-
-  // Punjabi
   { title: "Banda Bamb", artist: "Jordan Sandhu", url: "Banda_Bamb.mp3", category: "Punjabi" },
   { title: "One In A Million", artist: "Jordan Sandhu", url: "one_in_a_million.mp3", category: "Punjabi" },
   { title: "Bandook", artist: "Karan Aujla", url: "Bandook.mp3", category: "Punjabi" },
@@ -1216,7 +1183,6 @@ const tracks = [
   { title: "TUTOR Song", artist: "Cheema Y", url: "TUTOR_Song_CheemaY.mp3", category: "Punjabi" },
   { title: "Police", artist: "Cheema Y", url: "Police_CheemaY.mp3", category: "Punjabi" },
   { title: "TRUMP", artist: "Cheema Y", url: "TRUMP_CheemaY.mp3", category: "Punjabi" }, 
-  { title: "Police", artist: "Cheema Y", url: "Police_CheemaY.mp3", category: "Punjabi" },
   { title: "Love Salary", artist: "Cheema Y", url: "Love_Salary_CheemaY.mp3", category: "Punjabi" },
   { title: "BLUE MOUNTAIN", artist: "Cheema Y", url: "BLUE_MOUNTAIN_CheemaY.mp3", category: "Punjabi" },
   { title: "CARTEL", artist: "Cheema Y", url: "CARTEL_CHEEMA_Y.mp3", category: "Punjabi" },
@@ -1285,8 +1251,40 @@ const tracks = [
   { title: "Raja Ji Ke Dilwa", artist: "Pawan Singh", url: "Raja_Ji_Ke_Dilwa_Pawan_Singh.mp3", category: "BHOJPURI" }
 ];
 
+function stopActiveFade(resetMainVolume = true) {
+  if (fadeTimer) {
+    clearInterval(fadeTimer);
+    fadeTimer = null;
+  }
+  if (outgoingAudio) {
+    outgoingAudio.pause();
+    outgoingAudio.src = "";
+    outgoingAudio = null;
+  }
+  if (resetMainVolume) {
+    audio.volume = 1;
+  }
+  fading = false;
+}
+
+function getNextIndex() {
+  if (queue.length > 0) return queue.shift();
+  return (current + 1) % tracks.length;
+}
+
+function addToQueue(i) {
+  queue.push(i);
+  showToast("Added to queue: " + tracks[i].title);
+}
+
+function playNext(i) {
+  queue.unshift(i);
+  showToast("Playing next: " + tracks[i].title);
+}
+
 function loadTrack(index) {
   if (index < 0 || index >= tracks.length) return;
+  stopActiveFade(true);
   current = index;
   const t = tracks[current];
   audio.src = t.url;
@@ -1295,7 +1293,7 @@ function loadTrack(index) {
   
   const items = document.querySelectorAll(".track");
   items.forEach((item) => {
-    const trackIndex = parseInt(item.getAttribute("data-index"));
+    const trackIndex = parseInt(item.getAttribute("data-index"), 10);
     item.classList.toggle("active", trackIndex === current);
   });
 
@@ -1305,7 +1303,67 @@ function loadTrack(index) {
     $("art").classList.remove("spin");
   });
 }
-  // Dynamic background video switcher for Mobile and Desktop
+
+function startCrossfade() {
+  if (fading || !tracks.length) return;
+  if (!isFinite(audio.duration) || audio.duration <= FADE_SEC) return;
+
+  fading = true;
+  const nextIdx = getNextIndex();
+  const nextTrack = tracks[nextIdx];
+  if (!nextTrack) {
+    fading = false;
+    return;
+  }
+
+  const old = new Audio(audio.src);
+  const resumeAt = audio.currentTime;
+  old.volume = Math.max(0, Math.min(1, audio.volume || 1));
+  outgoingAudio = old;
+
+  old.addEventListener("loadedmetadata", () => {
+    if (outgoingAudio !== old) return;
+    old.currentTime = Math.min(resumeAt, Math.max(0, (old.duration || resumeAt) - 0.1));
+    old.play().catch(() => {});
+  }, { once: true });
+
+  current = nextIdx;
+  audio.volume = 0;
+  audio.src = nextTrack.url;
+  $("trackTitle").textContent = nextTrack.title;
+  $("trackArtist").textContent = nextTrack.artist || "Unknown Artist";
+
+  document.querySelectorAll(".track").forEach((item) => {
+    const trackIndex = parseInt(item.getAttribute("data-index"), 10);
+    item.classList.toggle("active", trackIndex === current);
+  });
+
+  audio.play().then(() => {
+    $("art").classList.add("spin");
+  }).catch(() => {
+    $("art").classList.remove("spin");
+  });
+
+  const startOldVol = old.volume;
+  const steps = 120;
+  let step = 0;
+
+  fadeTimer = setInterval(() => {
+    step++;
+    const progressRatio = Math.min(1, step / steps);
+    audio.volume = progressRatio;
+    if (outgoingAudio === old) {
+      old.volume = Math.max(0, startOldVol * (1 - progressRatio));
+    }
+
+    if (step >= steps) {
+      stopActiveFade(false);
+      audio.volume = 1;
+    }
+  }, (FADE_SEC * 1000) / steps);
+}
+
+// Dynamic background video switcher for Mobile and Desktop
 function updateBgVideo() {
   const bgVideo = $("bgVideo");
   const targetSrc = window.innerWidth <= 768 ? "bg.MOBILE.mp4" :"bg.desKtoP.mp4";
@@ -1341,8 +1399,8 @@ function renderPlaylist(query = "") {
           <div class="artist">${t.artist || "Unknown Artist"}</div>
         </div>
         <button class="qBtn" onclick="event.stopPropagation(); playNext(${i})">NEXT</button>
-        <button class="qBtn" onclick="event.stopPropagation(); addToQueue(${i})">+ QUEUE</button
-       `;
+        <button class="qBtn" onclick="event.stopPropagation(); addToQueue(${i})">+ QUEUE</button>
+      `;
       div.onclick = () => loadTrack(i);
       list.appendChild(div);
     }
@@ -1389,7 +1447,7 @@ audio.ontimeupdate = () => {
   if (audio.duration) {
     $("progress").value = (audio.currentTime / audio.duration) * 100;
     $("time").textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
-    if (audio.duration > FADE_SEC * 2 &&
+    if (audio.duration > FADE_SEC &&
         audio.duration - audio.currentTime <= FADE_SEC) {
       startCrossfade();
     }
@@ -1401,62 +1459,11 @@ $("progress").oninput = (e) => {
     audio.currentTime = (e.target.value / 100) * audio.duration;
   }
 };
- let queue = [];
 
-function getNextIndex() {
-  if (queue.length > 0) return queue.shift();
-  return (current + 1) % tracks.length;
-}
-
-function addToQueue(i) {
-  queue.push(i);
-  showToast("Added to queue: " + tracks[i].title);
-}
-
-function playNext(i) {
-  queue.unshift(i);
-  showToast("Playing next: " + tracks[i].title);
-}
-const FADE_SEC = 3;
-let fading = false;
-
-function startCrossfade() {
-  if (fading) return;
-  fading = true;
-
-  // Copy of the ending song that fades out
-  const old = new Audio(audio.src);
-  const resumeAt = audio.currentTime;
-  old.addEventListener("loadedmetadata", () => {
-    old.currentTime = resumeAt;
-    old.play().catch(() => {});
-  }, { once: true });
-
-  // Main player loads the next song and fades in
-  audio.volume = 0;
-  loadTrack((current + 1) % tracks.length);
-
-  const steps = 60;
-  let i = 0;
-  const timer = setInterval(() => {
-    i++;
-    const v = i / steps;
-    audio.volume = Math.min(1, v);
-    old.volume = Math.max(0, 1 - v);
-    if (i >= steps) {
-      clearInterval(timer);
-      old.pause();
-      fading = false;
-    }
-  }, (FADE_SEC * 1000) / steps);
-}
-
-// Fallback for very short songs
 audio.onended = () => {
-  audio.volume = 1;
+  stopActiveFade(true);
   loadTrack(getNextIndex());
 };
- 
 
 renderPlaylist();
 </script>
